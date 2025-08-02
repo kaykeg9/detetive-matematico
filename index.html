@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Detetive da Matemática 🕵️‍♂️➗ com Mini-Jogos e Tutorial</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Press Start 2P', cursive;
+    background: linear-gradient(to bottom, #0d0d0d, #1a1a1a);
+    color: #fff;
+    overflow-x: hidden;
+    transition: background-color 0.5s ease;
+  }
+  header {
+    text-align: center;
+    padding: 20px;
+    background: #111;
+    border-bottom: 4px solid #444;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 24px;
+  }
+  .container {
+    padding: 30px;
+    max-width: 700px;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    align-items: center;
+  }
+  .hidden { display: none; }
+  input, select, button {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 14px;
+    padding: 12px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s, color 0.3s;
+  }
+  input, select {
+    width: 100%;
+    max-width: 300px;
+    text-align: center;
+  }
+  button {
+    background-color: #444;
+    color: #fff;
+    width: 220px;
+  }
+  button:hover {
+    background-color: #00ff99;
+    color: #000;
+  }
+  #options {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+  }
+  #options button {
+    background-color: #222;
+    border: 2px solid #00ff99;
+    color: #00ff99;
+    font-size: 16px;
+    font-weight: bold;
+    min-width: 100px;
+    transition: background-color 0.3s, color 0.3s;
+  }
+  #options button:hover {
+    background-color: #00ff99;
+    color: #000;
+  }
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 700px;
+    font-size: 14px;
+    color: #ccc;
+  }
+  .mascot {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 120px;
+    animation: float 2s infinite ease-in-out;
+    transition: opacity 0.5s;
+    opacity: 0.5;
+  }
+  .mascot.unlocked {
+    opacity: 1;
+    filter: drop-shadow(0 0 6px #00ff99);
+    cursor: pointer;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  #reward-message {
+    margin-top: 15px;
+    font-size: 13px;
+    color: #0f0;
+    font-weight: bold;
+    min-height: 24px;
+    text-align: center;
+    min-width: 300px;
+  }
+  /* Mini-Jogos: Estilos */
+  #mini-game-menu button {
+    width: 200px;
+    margin: 8px 0;
+    font-weight: bold;
+  }
+  /* Jogo da Memória */
+  #memory-game {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    max-width: 360px;
+  }
+  .memory-card {
+    background-color: #222;
+    border: 2px solid #00ff99;
+    width: 80px;
+    height: 80px;
+    font-size: 28px;
+    font-weight: bold;
+    color: #00ff99;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    border-radius: 8px;
+    transition: background-color 0.3s, color 0.3s;
+  }
+  .memory-card.flipped, .memory-card.matched {
+    background-color: #00ff99;
+    color: #000;
+    cursor: default;
+  }
+  /* Complete a Sequência */
+  #sequence-game #sequence-question {
+    font-size: 24px;
+    margin-bottom: 15px;
+  }
+  #sequence-options button {
+    min-width: 80px;
+  }
+  /* Cálculo Relâmpago */
+  #quick-calc-game {
+    text-align:center;
+  }
+  #quick-calc {
+    font-size: 28px;
+    margin-bottom: 15px;
+  }
+  #quick-calc-input {
+    font-size: 20px;
+    padding: 8px;
+    width: 150px;
+    border-radius: 8px;
+    border: none;
+    text-align: center;
+  }
+  #quick-calc-feedback {
+    margin-top: 12px;
+    font-weight: bold;
+  }
+  /* Modal Tutorial */
+  #tutorial-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right:0;
+    bottom:0;
+    background: rgba(0,0,0,0.9);
+    color: #00ff99;
+    font-size: 14px;
+    overflow-y: auto;
+    padding: 30px 40px;
+    z-index: 1000;
+    display: none;
+  }
+  #tutorial-modal h2 {
+    font-size: 20px;
+    margin-bottom: 15px;
+    text-align: center;
+  }
+  #tutorial-modal p, #tutorial-modal ul {
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+  #tutorial-modal button {
+    display: block;
+    margin: 20px auto 0;
+    background-color: #444;
+    color: #00ff99;
+    border: 2px solid #00ff99;
+    width: 180px;
+  }
+  #tutorial-btn {
+    margin-top: 10px;
+    background-color: #006633;
+    width: 140px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Detetive da Matemática 🕵️‍♂️➗ com Mini-Jogos e Tutorial</h1>
+</header>
+
+<!-- Tela inicial: nome e seleção série -->
+<div class="container" id="setup">
+  <label for="player-name">Digite seu nome de Detetive:</label>
+  <input type="text" id="player-name" placeholder="Seu nome aqui" maxlength="15" autocomplete="off" />
+
+  <label for="series-select">Escolha sua série escolar:</label>
+  <select id="series-select">
+    <option value="1">1º ano</option>
+    <option value="2">2º ano</option>
+    <option value="3">3º ano</option>
+    <option value="4">4º ano</option>
+    <option value="5">5º ano</option>
+  </select>
+
+  <button id="start-btn">Iniciar Missão</button>
+  <button id="tutorial-btn">Tutorial</button>
+</div>
+
+<!-- Tela do jogo principal -->
+<div class="container hidden" id="game">
+  <div class="status-bar">
+    <div id="score">Pontuação: 0</div>
+    <div id="coins">Moedas: 0</div>
+    <div id="lives">Vidas: 3</div>
+    <div id="timer">Tempo: 15s</div>
+  </div>
+  <h2 id="question">Pergunta aparecerá aqui</h2>
+  <div id="options"></div>
+  <div id="reward-message"></div>
+  <button id="btn-go-to-minigame" style="margin-top: 20px; background-color:#006633;">Ir para Mini-Jogos</button>
+</div>
+
+<!-- Tela Mini-Jogos -->
+<div class="container hidden" id="mini-game-container">
+  <h2 id="minigame-title">Escolha um Mini-Jogo</h2>
+  <div id="mini-game-menu">
+    <button id="btn-memory-game">1. Jogo da Memória</button>
+    <button id="btn-sequence-game">2. Complete a Sequência</button>
+    <button id="btn-quick-calc-game">3. Cálculo Relâmpago</button>
+  </div>
+
+  <!-- Conteúdo dinâmico dos mini-jogos aqui -->
+  <div id="memory-game" class="hidden"></div>
+
+  <div id="sequence-game" class="hidden">
+    <div id="sequence-question"></div>
+    <div id="sequence-options"></div>
+  </div>
+
+  <div id="quick-calc-game" class="hidden">
+    <div id="quick-calc"></div>
+    <input type="number" id="quick-calc-input" placeholder="Resposta" />
+    <button id="quick-calc-submit" style="margin-top:10px; background-color:#004466;">Enviar</button>
+    <div id="quick-calc-feedback"></div>
+  </div>
+
+  <button id="mini-game-back" style="margin-top: 20px; background-color:#bb0000;">Voltar ao Jogo Principal</button>
+</div>
+
+<!-- Tela fase concluída -->
+<div class="container hidden" id="phase-complete">
+  <h2>Fase concluída!</h2>
+  <p id="phase-summary"></p>
+  <button id="next-phase-btn">Próxima Fase</button>
+  <button id="btn-play-minigame-phase" style="margin-top:10px; background-color:#006633;">Jogar Mini-Jogo de Bônus</button>
+</div>
+
+<!-- Tela game over -->
+<div class="container hidden" id="game-over">
+  <h2>Missão encerrada!</h2>
+  <p id="final-score"></p>
+  <label for="save-name">Digite seu nome para salvar a pontuação:</label>
+  <input type="text" id="save-name" maxlength="15" autocomplete="off" />
+  <button id="save-score-btn">Salvar Pontuação</button>
+  <button id="restart-btn">Reiniciar Jogo</button>
+
+  <div id="ranking" style="margin-top: 20px;">
+    <h3>Ranking dos melhores detetives</h3>
+    <ul id="ranking-list"></ul>
+  </div>
+</div>
+
+<!-- Mascote desbloqueável -->
+<img src="https://cdn-icons-png.flaticon.com/512/1995/1995522.png" alt="Mascote Detetive" class="mascot" id="mascot" title="Mascote do Detetive" />
+
+<!-- Modal Tutorial -->
+<div id="tutorial-modal">
+  <h2>Como jogar - Tutorial Completo</h2>
+  <p>1. Digite seu nome de detetive e escolha sua série escolar para começar a missão.</p>
+  <p>2. No jogo principal, responda corretamente as perguntas matemáticas para ganhar pontos e moedas.</p>
+  <p>3. Você tem 3 vidas; perder uma vida ocorre se errar uma resposta ou acabar o tempo para responder.</p>
+  <p>4. As moedas servem para desbloquear recompensas, como o mascote e fundos especiais.</p>
+  <p>5. A cada fase, você responde a 10 perguntas e pode avançar para fases mais difíceis.</p>
+  <p>6. Entre as fases, você pode jogar mini-jogos para ganhar moedas extras:</p>
+  <ul>
+    <li><b>Jogo da Memória:</b> Encontre os pares iguais rapidamente.</li>
+    <li><b>Complete a Sequência:</b> Descubra o número que completa a sequência numérica.</li>
+    <li><b>Cálculo Relâmpago:</b> Responda o cálculo rápido antes do tempo acabar.</li>
+  </ul>
+  <p>7. Use o botão "Ir para Mini-Jogos" a qualquer momento durante o jogo para acessar os mini-jogos.</p>
+  <p>8. Se perder todas as vidas, sua missão termina e pode salvar sua pontuação no ranking.</p>
+  <p>9. Divirta-se, pratique matemática e torne-se um detetive expert!</p>
+  <button id="close-tutorial-btn">Fechar Tutorial</button>
+</div>
+
+<!-- Sons -->
+<audio id="correct-sound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_a4f0c5b0b5.mp3?filename=correct-answer-1-96175.mp3"></audio>
+<audio id="wrong-sound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_42e72ec2df.mp3?filename=wrong-answer-1-96176.mp3"></audio>
+<audio id="tick-tock" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_3a8e2157cc.mp3?filename=timer-5627.mp3" preload="auto"></audio>
+
+<script>
+  // Banco simplificado com 10 perguntas por série (pode expandir depois)
+  const questionBank = {
+    "1": [
+      {question:"2 + 3 = ?", options:["4","5","6","7"], answer:"5"},
+      {question:"5 - 2 = ?", options:["1","2","3","4"], answer:"3"},
+      {question:"4 x 2 = ?", options:["6","7","8","9"], answer:"8"},
+      {question:"6 ÷ 2 = ?", options:["2","3","4","5"], answer:"3"},
+      {question:"7 + 4 = ?", options:["10","11","12","13"], answer:"11"},
+      {question:"9 - 5 = ?", options:["3","4","5","6"], answer:"4"},
+      {question:"3 x 3 = ?", options:["6","7","8","9"], answer:"9"},
+      {question:"8 ÷ 4 = ?", options:["1","2","3","4"], answer:"2"},
+      {question:"1 + 9 = ?", options:["9","10","11","12"], answer:"10"},
+      {question:"10 - 7 = ?", options:["2","3","4","5"], answer:"3"}
+    ],
+    "2": [
+      {question:"12 + 7 = ?", options:["18","19","20","21"], answer:"19"},
+      {question:"15 - 5 = ?", options:["9","10","11","12"], answer:"10"},
+      {question:"3 x 6 = ?", options:["17","18","19","20"], answer:"18"},
+      {question:"20 ÷ 5 = ?", options:["3","4","5","6"], answer:"4"},
+      {question:"14 + 9 = ?", options:["21","22","23","24"], answer:"23"},
+      {question:"16 - 8 = ?", options:["6","7","8","9"], answer:"8"},
+      {question:"4 x 4 = ?", options:["12","14","16","18"], answer:"16"},
+      {question:"18 ÷ 3 = ?", options:["5","6","7","8"], answer:"6"},
+      {question:"7 + 12 = ?", options:["17","18","19","20"], answer:"19"},
+      {question:"21 - 14 = ?", options:["5","6","7","8"], answer:"7"}
+    ],
+    "3": [
+      {question:"25 + 17 = ?", options:["40","41","42","43"], answer:"42"},
+      {question:"30 - 18 = ?", options:["11","12","13","14"], answer:"12"},
+      {question:"7 x 5 = ?", options:["34","35","36","37"], answer:"35"},
+      {question:"81 ÷ 9 = ?", options:["8","9","10","11"], answer:"9"},
+      {question:"45 + 32 = ?", options:["75","76","77","78"], answer:"77"},
+      {question:"50 - 29 = ?", options:["19","20","21","22"], answer:"21"},
+      {question:"8 x 7 = ?", options:["54","55","56","57"], answer:"56"},
+      {question:"72 ÷ 8 = ?", options:["8","9","10","11"], answer:"9"},
+      {question:"33 + 16 = ?", options:["48","49","50","51"], answer:"49"},
+      {question:"60 - 24 = ?", options:["34","35","36","37"], answer:"36"}
+    ],
+    "4": [
+      {question:"123 + 87 = ?", options:["209","210","211","212"], answer:"210"},
+      {question:"250 - 95 = ?", options:["154","155","156","157"], answer:"155"},
+      {question:"15 x 14 = ?", options:["205","206","207","210"], answer:"210"},
+      {question:"144 ÷ 12 = ?", options:["11","12","13","14"], answer:"12"},
+      {question:"132 + 58 = ?", options:["190","191","192","193"], answer:"190"},
+      {question:"300 - 125 = ?", options:["174","175","176","177"], answer:"175"},
+      {question:"17 x 16 = ?", options:["271","272","273","274"], answer:"272"},
+      {question:"196 ÷ 14 = ?", options:["13","14","15","16"], answer:"14"},
+      {question:"145 + 89 = ?", options:["234","235","236","237"], answer:"234"},
+      {question:"400 - 199 = ?", options:["201","202","203","204"], answer:"201"}
+    ],
+    "5": [
+      {question:"234 + 176 = ?", options:["408","409","410","411"], answer:"410"},
+      {question:"500 - 325 = ?", options:["174","175","176","177"], answer:"175"},
+      {question:"20 x 19 = ?", options:["378","379","380","381"], answer:"380"},
+      {question:"196 ÷ 14 = ?", options:["13","14","15","16"], answer:"14"},
+      {question:"415 + 185 = ?", options:["599","600","601","602"], answer:"600"},
+      {question:"700 - 399 = ?", options:["300","301","302","303"], answer:"301"},
+      {question:"27 x 15 = ?", options:["400","405","410","415"], answer:"405"},
+      {question:"420 ÷ 20 = ?", options:["19","20","21","22"], answer:"21"},
+      {question:"350 + 150 = ?", options:["499","500","501","502"], answer:"500"},
+      {question:"800 - 450 = ?", options:["349","350","351","352"], answer:"350"}
+    ]
+  };
+
+  // Variáveis do jogo principal
+  let currentPhase = 0;
+  let currentQuestionIndex = 0;
+  let score = 0;
+  let lives = 3;
+  let coins = 0;
+  let playerName = '';
+  let serieSelecionada = '1';
+  const MAX_LIVES = 3;
+  const QUESTION_TIME = 15; // segundos
+  let timerInterval = null;
+  let timeLeft = QUESTION_TIME;
+
+  // Elementos DOM principais
+  const setupDiv = document.getElementById('setup');
+  const gameDiv = document.getElementById('game');
+  const miniGameContainer = document.getElementById('mini-game-container');
+  const phaseCompleteDiv = document.getElementById('phase-complete');
+  const gameOverDiv = document.getElementById('game-over');
+
+  const playerNameInput = document.getElementById('player-name');
+  const seriesSelect = document.getElementById('series-select');
+  const startBtn = document.getElementById('start-btn');
+
+  const questionEl = document.getElementById('question');
+  const optionsDiv = document.getElementById('options');
+  const scoreEl = document.getElementById('score');
+  const livesEl = document.getElementById('lives');
+  const coinsEl = document.getElementById('coins');
+  const timerEl = document.getElementById('timer');
+  const rewardMessageEl = document.getElementById('reward-message');
+
+  const btnGoToMiniGame = document.getElementById('btn-go-to-minigame');
+
+  const phaseSummaryP = document.getElementById('phase-summary');
+  const nextPhaseBtn = document.getElementById('next-phase-btn');
+  const btnPlayMinigamePhase = document.getElementById('btn-play-minigame-phase');
+
+  const finalScoreP = document.getElementById('final-score');
+  const saveNameInput = document.getElementById('save-name');
+  const saveScoreBtn = document.getElementById('save-score-btn');
+  const restartBtn = document.getElementById('restart-btn');
+  const rankingList = document.getElementById('ranking-list');
+
+  const mascotEl = document.getElementById('mascot');
+
+  // Tutorial Modal
+  const tutorialBtn = document.getElementById('tutorial-btn');
+  const tutorialModal = document.getElementById('tutorial-modal');
+  const closeTutorialBtn = document.getElementById('close-tutorial-btn');
+
+  // Sons
+  const correctSound = document.getElementById('correct-sound');
+  const wrongSound = document.getElementById('wrong-sound');
+  const tickTockSound = document.getElementById('tick-tock');
+
+  // Funções do jogo principal
+  function updateStatus() {
+    scoreEl.textContent = `Pontuação: ${score}`;
+    livesEl.textContent = `Vidas: ${lives}`;
+    coinsEl.textContent = `Moedas: ${coins}`;
+  }
+
+  function startTimer() {
+    timeLeft = QUESTION_TIME;
+    timerEl.textContent = `Tempo: ${timeLeft}s`;
+    if(timerInterval) clearInterval(timerInterval);
+    tickTockSound.pause();
+    tickTockSound.currentTime = 0;
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      timerEl.textContent = `Tempo: ${timeLeft}s`;
+      tickTockSound.play();
+      if(timeLeft <= 0) {
+        clearInterval(timerInterval);
+        handleWrongAnswer();
+      }
+    }, 1000);
+  }
+
+  function stopTimer() {
+    clearInterval(timerInterval);
+    tickTockSound.pause();
+  }
+
+  function loadQuestion() {
+    stopTimer();
+    const phaseQuestions = questionBank[serieSelecionada];
+    if (!phaseQuestions || currentQuestionIndex >= phaseQuestions.length) {
+      return endPhase();
+    }
+    const currentQ = phaseQuestions[currentQuestionIndex];
+    questionEl.textContent = currentQ.question;
+    optionsDiv.innerHTML = '';
+    currentQ.options.forEach(option => {
+      const btn = document.createElement('button');
+      btn.textContent = option;
+      btn.onclick = () => checkAnswer(option);
+      optionsDiv.appendChild(btn);
+    });
+    updateStatus();
+    startTimer();
+  }
+
+  function handleWrongAnswer() {
+    lives--;
+    wrongSound.play();
+    updateStatus();
+    if (lives <= 0) {
+      endGame();
+    } else {
+      currentQuestionIndex++;
+      setTimeout(loadQuestion, 700);
+    }
+  }
+
+  function checkAnswer(selected) {
+    stopTimer();
+    const phaseQuestions = questionBank[serieSelecionada];
+    const correctAnswer = phaseQuestions[currentQuestionIndex].answer;
+    if (selected === correctAnswer) {
+      score += 10;
+      coins += 5;
+      correctSound.play();
+    } else {
+      handleWrongAnswer();
+      return;
+    }
+    updateStatus();
+    currentQuestionIndex++;
+    checkRewards();
+    setTimeout(loadQuestion, 700);
+  }
+
+  function endPhase() {
+    stopTimer();
+    phaseCompleteDiv.classList.remove('hidden');
+    gameDiv.classList.add('hidden');
+    phaseSummaryP.textContent = `${playerName}, você concluiu a fase ${currentPhase + 1} com ${score} pontos e ${coins} moedas!`;
+  }
+
+  function nextPhase() {
+    currentPhase++;
+    currentQuestionIndex = 0;
+    phaseCompleteDiv.classList.add('hidden');
+    gameDiv.classList.remove('hidden');
+    loadQuestion();
+  }
+
+  function saveScore() {
+    const name = saveNameInput.value.trim();
+    if (name.length < 2) {
+      alert('Digite um nome válido para salvar a pontuação.');
+      return;
+    }
+    const savedScores = JSON.parse(localStorage.getItem('detetiveScores')) || [];
+    savedScores.push({name: name, score: score});
+    savedScores.sort((a,b) => b.score - a.score);
+    if(savedScores.length > 10) savedScores.pop();
+    localStorage.setItem('detetiveScores', JSON.stringify(savedScores));
+    alert('Pontuação salva com sucesso!');
+    displayRanking();
+  }
+
+  function displayRanking() {
+    const savedScores = JSON.parse(localStorage.getItem('detetiveScores')) || [];
+    rankingList.innerHTML = '';
+    savedScores.forEach((entry, idx) => {
+      const li = document.createElement('li');
+      li.textContent = `${idx+1}. ${entry.name} - ${entry.score} pontos`;
+      rankingList.appendChild(li);
+    });
+  }
+
+  function endGame() {
+    stopTimer();
+    gameDiv.classList.add('hidden');
+    phaseCompleteDiv.classList.add('hidden');
+    miniGameContainer.classList.add('hidden');
+    gameOverDiv.classList.remove('hidden');
+    finalScoreP.textContent = `${playerName}, sua pontuação final foi ${score} e você acumulou ${coins} moedas.`;
+    displayRanking();
+  }
+
+  function restartGame() {
+    playerNameInput.value = '';
+    saveNameInput.value = '';
+    seriesSelect.value = '1';
+    currentPhase = 0;
+    currentQuestionIndex = 0;
+    score = 0;
+    lives = MAX_LIVES;
+    coins = 0;
+    rewardMessageEl.textContent = '';
+    mascotEl.classList.remove('unlocked');
+    document.body.style.backgroundColor = '';
+    setupDiv.classList.remove('hidden');
+    gameDiv.classList.add('hidden');
+    phaseCompleteDiv.classList.add('hidden');
+    gameOverDiv.classList.add('hidden');
+    miniGameContainer.classList.add('hidden');
+  }
+
+  function checkRewards() {
+    if(coins >= 50 && !mascotEl.classList.contains('unlocked')){
+      mascotEl.classList.add('unlocked');
+      rewardMessageEl.textContent = "Parabéns! Você desbloqueou o mascote Detetive! 🎉";
+      setTimeout(() => { rewardMessageEl.textContent = ''; }, 4000);
+    }
+    if(coins >= 100){
+      document.body.style.backgroundColor = '#003300'; // Fundo verde escuro desbloqueado
+      rewardMessageEl.textContent = "Fundo especial desbloqueado! 🌿";
+      setTimeout(() => { rewardMessageEl.textContent = ''; }, 4000);
+    }
+  }
+
+  // Eventos principais
+  startBtn.onclick = () => {
+    const nameVal = playerNameInput.value.trim();
+    if(nameVal.length < 2){
+      alert("Por favor, digite um nome válido (mínimo 2 caracteres).");
+      return;
+    }
+    playerName = nameVal;
+    serieSelecionada = seriesSelect.value;
+    setupDiv.classList.add('hidden');
+    gameDiv.classList.remove('hidden');
+    currentPhase = 0;
+    currentQuestionIndex = 0;
+    score = 0;
+    lives = MAX_LIVES;
+    coins = 0;
+    rewardMessageEl.textContent = '';
+    mascotEl.classList.remove('unlocked');
+    document.body.style.backgroundColor = '';
+    loadQuestion();
+  };
+
+  nextPhaseBtn.onclick = () => nextPhase();
+  saveScoreBtn.onclick = () => saveScore();
+  restartBtn.onclick = () => restartGame();
+
+  mascotEl.onclick = () => {
+    if(mascotEl.classList.contains('unlocked')){
+      alert(`Olá ${playerName}, parabéns por ser um detetive fera! 🕵️‍♂️`);
+    }
+  };
+
+  btnGoToMiniGame.onclick = () => {
+    gameDiv.classList.add('hidden');
+    miniGameContainer.classList.remove('hidden');
+    showMiniGameMenu();
+  };
+
+  btnPlayMinigamePhase.onclick = () => {
+    phaseCompleteDiv.classList.add('hidden');
+    miniGameContainer.classList.remove('hidden');
+    showMiniGameMenu();
+  };
+
+  document.getElementById('mini-game-back').onclick = () => {
+    miniGameContainer.classList.add('hidden');
+    gameDiv.classList.remove('hidden');
+    loadQuestion();
+  };
+
+  // Tutorial
+  tutorialBtn.onclick = () => {
+    tutorialModal.style.display = 'block';
+  };
+  closeTutorialBtn.onclick = () => {
+    tutorialModal.style.display = 'none';
+  };
+
+  /* ========== Mini-Jogos ========= */
+
+  // Função para esconder todos mini-jogos
+  function hideAllMiniGames(){
+    document.getElementById('memory-game').classList.add('hidden');
+    document.getElementById('sequence-game').classList.add('hidden');
+    document.getElementById('quick-calc-game').classList.add('hidden');
+  }
+
+  // Mostrar menu mini-jogos
+  function showMiniGameMenu(){
+    hideAllMiniGames();
+    document.getElementById('mini-game-menu').classList.remove('hidden');
+  }
+
+  // Mini-Jogo 1: Jogo da Memória
+  const memoryCardsValues = ['🍎','🍌','🍒','🍇','🍉','🥝','🍍','🍑'];
+  let memoryCards = [];
+  let flippedCards = [];
+  let matchedCount = 0;
+  const memoryGameDiv = document.getElementById('memory-game');
+
+  document.getElementById('btn-memory-game').onclick = () => {
+    startMemoryGame();
+  };
+
+  function startMemoryGame(){
+    document.getElementById('mini-game-menu').classList.add('hidden');
+    memoryGameDiv.classList.remove('hidden');
+    memoryGameDiv.innerHTML = '';
+    flippedCards = [];
+    matchedCount = 0;
+    // Montar cartas (duas de cada)
+    memoryCards = memoryCardsValues.concat(memoryCardsValues);
+    // Embaralhar
+    memoryCards = memoryCards.sort(() => Math.random() - 0.5);
+
+    memoryCards.forEach((icon, index) => {
+      const card = document.createElement('div');
+      card.classList.add('memory-card');
+      card.dataset.icon = icon;
+      card.dataset.index = index;
+      card.textContent = '';
+      card.onclick = () => flipMemoryCard(card);
+      memoryGameDiv.appendChild(card);
+    });
+  }
+
+  function flipMemoryCard(card){
+    if(flippedCards.length === 2 || card.classList.contains('matched') || flippedCards.includes(card)) return;
+    card.textContent = card.dataset.icon;
+    card.classList.add('flipped');
+    flippedCards.push(card);
+
+    if(flippedCards.length === 2){
+      if(flippedCards[0].dataset.icon === flippedCards[1].dataset.icon){
+        flippedCards.forEach(c => c.classList.add('matched'));
+        matchedCount++;
+        coins += 10;
+        updateStatus();
+        rewardMessageEl.textContent = "Parabéns! Moedas ganhas no Jogo da Memória!";
+        setTimeout(() => rewardMessageEl.textContent = '', 3000);
+        if(matchedCount === memoryCardsValues.length){
+          alert("Você completou o Jogo da Memória! Voltando ao jogo principal.");
+          miniGameContainer.classList.add('hidden');
+          gameDiv.classList.remove('hidden');
+          loadQuestion();
+        }
+      } else {
+        setTimeout(() => {
+          flippedCards.forEach(c => {
+            c.textContent = '';
+            c.classList.remove('flipped');
+          });
+          flippedCards = [];
+        }, 1000);
+      }
+    }
+  }
+
+  // Mini-Jogo 2: Complete a Sequência
+  const sequenceGameDiv = document.getElementById('sequence-game');
+  const sequenceQuestionEl = document.getElementById('sequence-question');
+  const sequenceOptionsDiv = document.getElementById('sequence-options');
+
+  document.getElementById('btn-sequence-game').onclick = () => {
+    startSequenceGame();
+  };
+
+  const sequences = [
+    {seq:[2,4,6], missing:8, options:[8,9,10]},
+    {seq:[5,10,15], missing:20, options:[18,20,22]},
+    {seq:[1,3,5], missing:7, options:[6,7,8]},
+    {seq:[10,20,30], missing:40, options:[35,40,45]},
+    {seq:[3,6,9], missing:12, options:[11,12,13]},
+    {seq:[7,14,21], missing:28, options:[27,28,29]},
+    {seq:[4,8,12], missing:16, options:[15,16,17]},
+    {seq:[9,18,27], missing:36, options:[35,36,37]},
+    {seq:[11,22,33], missing:44, options:[43,44,45]},
+    {seq:[6,12,18], missing:24, options:[23,24,25]}
+  ];
+  let currentSequenceIndex = 0;
+
+  function startSequenceGame(){
+    document.getElementById('mini-game-menu').classList.add('hidden');
+    sequenceGameDiv.classList.remove('hidden');
+    currentSequenceIndex = 0;
+    loadSequenceQuestion();
+  }
+
+  function loadSequenceQuestion(){
+    const seqObj = sequences[currentSequenceIndex];
+    sequenceQuestionEl.textContent = `Complete a sequência: ${seqObj.seq.join(', ')}, ?`;
+    sequenceOptionsDiv.innerHTML = '';
+    seqObj.options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.textContent = opt;
+      btn.onclick = () => checkSequenceAnswer(opt);
+      sequenceOptionsDiv.appendChild(btn);
+    });
+  }
+
+  function checkSequenceAnswer(selected){
+    const correct = sequences[currentSequenceIndex].missing;
+    if(selected === correct){
+      coins += 10;
+      rewardMessageEl.textContent = "Resposta correta! +10 moedas!";
+      updateStatus();
+    } else {
+      rewardMessageEl.textContent = "Resposta errada! Tente o próximo.";
+    }
+    currentSequenceIndex++;
+    if(currentSequenceIndex >= sequences.length){
+      alert("Sequência concluída! Voltando ao jogo principal.");
+      rewardMessageEl.textContent = '';
+      miniGameContainer.classList.add('hidden');
+      gameDiv.classList.remove('hidden');
+      loadQuestion();
+    } else {
+      setTimeout(() => {
+        rewardMessageEl.textContent = '';
+        loadSequenceQuestion();
+      }, 1200);
+    }
+  }
+
+  // Mini-Jogo 3: Cálculo Relâmpago
+  const quickCalcDiv = document.getElementById('quick-calc-game');
+  const quickCalcQuestionEl = document.getElementById('quick-calc');
+  const quickCalcInput = document.getElementById('quick-calc-input');
+  const quickCalcSubmit = document.getElementById('quick-calc-submit');
+  const quickCalcFeedback = document.getElementById('quick-calc-feedback');
+
+  document.getElementById('btn-quick-calc-game').onclick = () => {
+    startQuickCalcGame();
+  };
+
+  let quickCalcAnswer = null;
+  let quickCalcTimer = null;
+  let quickCalcTimeLeft = 10;
+
+  function startQuickCalcGame(){
+    document.getElementById('mini-game-menu').classList.add('hidden');
+    quickCalcDiv.classList.remove('hidden');
+    quickCalcInput.value = '';
+    quickCalcFeedback.textContent = '';
+    quickCalcTimeLeft = 10;
+    generateQuickCalcQuestion();
+    startQuickCalcTimer();
+  }
+
+  function generateQuickCalcQuestion(){
+    const num1 = Math.floor(Math.random()*20) + 1;
+    const num2 = Math.floor(Math.random()*20) + 1;
+    const operators = ['+', '-', '*'];
+    const op = operators[Math.floor(Math.random()*operators.length)];
+    let questionStr = '';
+    if(op === '+') quickCalcAnswer = num1 + num2;
+    else if(op === '-') quickCalcAnswer = num1 - num2;
+    else quickCalcAnswer = num1 * num2;
+
+    questionStr = `${num1} ${op} ${num2} = ?`;
+    quickCalcQuestionEl.textContent = questionStr;
+  }
+
+  function startQuickCalcTimer(){
+    if(quickCalcTimer) clearInterval(quickCalcTimer);
+    quickCalcTimer = setInterval(() => {
+      quickCalcTimeLeft--;
+      quickCalcFeedback.textContent = `Tempo restante: ${quickCalcTimeLeft}s`;
+      if(quickCalcTimeLeft <= 0){
+        clearInterval(quickCalcTimer);
+        quickCalcFeedback.textContent = 'Tempo esgotado! Tente novamente.';
+        quickCalcInput.disabled = true;
+        quickCalcSubmit.disabled = true;
+        setTimeout(() => {
+          quickCalcInput.disabled = false;
+          quickCalcSubmit.disabled = false;
+          quickCalcInput.value = '';
+          quickCalcFeedback.textContent = '';
+          generateQuickCalcQuestion();
+          quickCalcTimeLeft = 10;
+          startQuickCalcTimer();
+        }, 2000);
+      }
+    }, 1000);
+  }
+
+  quickCalcSubmit.onclick = () => {
+    const userAnswer = Number(quickCalcInput.value);
+    if(userAnswer === quickCalcAnswer){
+      coins += 15;
+      updateStatus();
+      quickCalcFeedback.textContent = 'Resposta correta! +15 moedas!';
+      clearInterval(quickCalcTimer);
+      setTimeout(() => {
+        quickCalcInput.value = '';
+        quickCalcFeedback.textContent = '';
+        generateQuickCalcQuestion();
+        quickCalcTimeLeft = 10;
+        startQuickCalcTimer();
+      }, 2000);
+    } else {
+      quickCalcFeedback.textContent = 'Resposta errada! Tente novamente.';
+      quickCalcInput.value = '';
+    }
+  };
+</script>
+
+</body>
+</html>
